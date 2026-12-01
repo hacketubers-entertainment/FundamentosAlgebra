@@ -64,19 +64,17 @@ function pendiente(nombre, workshop) {
  *        (renglón i, columna j), igual que en la Semana 11.
  */
 function sumar(A, B) {
-  // TODO Workshop 1
-  if (!mismoOrden(A, B)){
+  if (!mismoOrden(A, B)) {
     throw new Error('Para sumar, A y B deben tener el mismo orden.');
   }
-  const [m,n] = orden(A)
-  let r = crearMatriz(m, n);
-  for (let i = 0; i < r.length; i++) {
-    for (let j = 0; j < r.length; j++) {
-      r[i][j] = A[i][j] + B[i][j]
+  const [m, n] = orden(A);
+  const R = crearMatriz(m, n);
+  for (let i = 0; i < m; i++) {
+    for (let j = 0; j < n; j++) {
+      R[i][j] = A[i][j] + B[i][j];
     }
   }
-  console.log(r)
-  return r;
+  return R;
 }
 
 /**
@@ -84,19 +82,17 @@ function sumar(A, B) {
  * Misma condición que la suma: mismo orden.
  */
 function restar(A, B) {
-  // TODO Workshop 1
-  if (!mismoOrden(A, B)){
-    throw new Error('Para sumar, A y B deben tener el mismo orden.');
+  if (!mismoOrden(A, B)) {
+    throw new Error('Para restar, A y B deben tener el mismo orden.');
   }
-  const [m,n] = orden(A)
-  let r = crearMatriz(m, n);
-  for (let i = 0; i < r.length; i++) {
-    for (let j = 0; j < r.length; j++) {
-      r[i][j] = A[i][j] - B[i][j]
+  const [m, n] = orden(A);
+  const R = crearMatriz(m, n);
+  for (let i = 0; i < m; i++) {
+    for (let j = 0; j < n; j++) {
+      R[i][j] = A[i][j] - B[i][j];
     }
   }
-  console.log(r)
-  return r;
+  return R;
 }
 
 /**
@@ -104,8 +100,14 @@ function restar(A, B) {
  * En una imagen: k > 1 aclara, 0 < k < 1 oscurece.
  */
 function escalar(k, A) {
-  // TODO Workshop 1
-  pendiente('escalar', 'Workshop 1');
+  const [m, n] = orden(A);
+  const R = crearMatriz(m, n);
+  for (let i = 0; i < m; i++) {
+    for (let j = 0; j < n; j++) {
+      R[i][j] = k * A[i][j];
+    }
+  }
+  return R;
 }
 
 /**
@@ -115,8 +117,37 @@ function escalar(k, A) {
  * Ojo: el resultado NO tiene el mismo tamaño que A (salvo si es cuadrada).
  */
 function transpuesta(A) {
-  // TODO Workshop 1
-  pendiente('transpuesta', 'Workshop 1');
+  const [m, n] = orden(A);
+  const R = crearMatriz(n, m);
+  for (let i = 0; i < m; i++) {
+    for (let j = 0; j < n; j++) {
+      R[j][i] = A[i][j];
+    }
+  }
+  return R;
+}
+
+/**
+ * Multiplicación matricial A · B.
+ * Requiere que el número de columnas de A sea igual al de renglones de B.
+ */
+function multiplicar(A, B) {
+  const [mA, nA] = orden(A);
+  const [mB, nB] = orden(B);
+  if (nA !== mB) {
+    throw new Error('Para multiplicar A · B, las columnas de A deben coincidir con los renglones de B.');
+  }
+  const R = crearMatriz(mA, nB);
+  for (let i = 0; i < mA; i++) {
+    for (let j = 0; j < nB; j++) {
+      let suma = 0;
+      for (let k = 0; k < nA; k++) {
+        suma += A[i][k] * B[k][j];
+      }
+      R[i][j] = suma;
+    }
+  }
+  return R;
 }
 
 
@@ -127,8 +158,37 @@ function transpuesta(A) {
 
 /** Determinante de una matriz 2 × 2:  ad − bc */
 function det2(T) {
-  // TODO Workshop 2
-  pendiente('det2', 'Workshop 2');
+  const [m, n] = orden(T);
+  if (m !== 2 || n !== 2) {
+    throw new Error('det2() requiere una matriz de 2 × 2.');
+  }
+  return T[0][0] * T[1][1] - T[0][1] * T[1][0];
+}
+
+/** Determinante de cualquier matriz cuadrada por expansión de cofactores. */
+function determinante(A) {
+  const [m, n] = orden(A);
+  if (m !== n) {
+    throw new Error('El determinante solo existe para matrices cuadradas.');
+  }
+  if (n === 1) return A[0][0];
+  if (n === 2) return det2(A);
+
+  let det = 0;
+  for (let col = 0; col < n; col++) {
+    if (A[0][col] === 0) continue;
+    const submatriz = [];
+    for (let i = 1; i < n; i++) {
+      const fila = [];
+      for (let j = 0; j < n; j++) {
+        if (j !== col) fila.push(A[i][j]);
+      }
+      submatriz.push(fila);
+    }
+    const signo = col % 2 === 0 ? 1 : -1;
+    det += signo * A[0][col] * determinante(submatriz);
+  }
+  return det;
 }
 
 /**
@@ -136,8 +196,14 @@ function det2(T) {
  * Regresa [x', y'] = [T00·x + T01·y,  T10·x + T11·y]
  */
 function transformar(x, y, T) {
-  // TODO Workshop 2
-  pendiente('transformar', 'Workshop 2');
+  const [m, n] = orden(T);
+  if (m !== 2 || n !== 2) {
+    throw new Error('transformar() requiere una matriz de 2 × 2.');
+  }
+  return [
+    T[0][0] * x + T[0][1] * y,
+    T[1][0] * x + T[1][1] * y
+  ];
 }
 
 
@@ -146,14 +212,57 @@ function transformar(x, y, T) {
 // =============================================================
 
 /**
+ * Reduce una matriz aumentada [A | B] mediante Gauss-Jordan (in-place).
+ * Regresa false si encuentra un pivote nulo (sistema singular).
+ */
+function reducirGaussJordan(M) {
+  const [m, cols] = orden(M);
+  for (let i = 0; i < m; i++) {
+    let filaPivote = i;
+    for (let r = i + 1; r < m; r++) {
+      if (Math.abs(M[r][i]) > Math.abs(M[filaPivote][i])) {
+        filaPivote = r;
+      }
+    }
+    if (Math.abs(M[filaPivote][i]) < 1e-12) {
+      return false;
+    }
+    if (filaPivote !== i) {
+      [M[i], M[filaPivote]] = [M[filaPivote], M[i]];
+    }
+
+    const pivote = M[i][i];
+    for (let j = i; j < cols; j++) {
+      M[i][j] /= pivote;
+    }
+
+    for (let k = 0; k < m; k++) {
+      if (k === i || M[k][i] === 0) continue;
+      const factor = M[k][i];
+      for (let j = i; j < cols; j++) {
+        M[k][j] -= factor * M[i][j];
+      }
+    }
+  }
+  return true;
+}
+
+/**
  * Resuelve un sistema con Gauss-Jordan.
  * Recibe la matriz AUMENTADA [A | B] y regresa la solución
  * como arreglo: [x, y, z, ...]
  * Si un pivote es 0, intercambia renglones.
  */
 function gaussJordan(aumentada) {
-  // TODO Workshop 3
-  pendiente('gaussJordan', 'Workshop 3');
+  const [m, cols] = orden(aumentada);
+  if (cols !== m + 1) {
+    throw new Error('La matriz aumentada debe tener orden m × (m + 1).');
+  }
+  const M = copiar(aumentada);
+  if (!reducirGaussJordan(M)) {
+    throw new Error('El sistema no tiene solución única (pivote cero).');
+  }
+  return M.map(renglon => renglon[cols - 1]);
 }
 
 
@@ -166,6 +275,44 @@ function gaussJordan(aumentada) {
  * Si det = 0, regresa null: la transformación no se puede deshacer.
  */
 function inversa2x2(T) {
-  // TODO Workshop 4
-  pendiente('inversa2x2', 'Workshop 4');
+  const [m, n] = orden(T);
+  if (m !== 2 || n !== 2) {
+    throw new Error('inversa2x2() requiere una matriz de 2 × 2.');
+  }
+  const det = det2(T);
+  if (Math.abs(det) < 1e-12) {
+    return null;
+  }
+  return [
+    [ T[1][1] / det, -T[0][1] / det],
+    [-T[1][0] / det,  T[0][0] / det]
+  ];
+}
+
+/**
+ * Inversa de una matriz cuadrada n × n usando Gauss-Jordan [A | I].
+ * Si la matriz es singular (determinante 0), regresa null.
+ */
+function inversa(A) {
+  const [m, n] = orden(A);
+  if (m !== n) {
+    throw new Error('La inversa solo existe para matrices cuadradas.');
+  }
+  if (n === 1) {
+    return Math.abs(A[0][0]) < 1e-12 ? null : [[1 / A[0][0]]];
+  }
+  if (n === 2) {
+    return inversa2x2(A);
+  }
+
+  const aumentada = A.map((fila, i) => {
+    const identidad = new Array(n).fill(0);
+    identidad[i] = 1;
+    return fila.concat(identidad);
+  });
+
+  if (!reducirGaussJordan(aumentada)) {
+    return null;
+  }
+  return aumentada.map(fila => fila.slice(n));
 }
