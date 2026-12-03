@@ -44,6 +44,20 @@ function copiar(A) {
   return A.map(renglon => renglon.slice());
 }
 
+/**
+ * true si v es 0 "en la práctica". La computadora guarda los decimales
+ * con un error diminuto (0.1 + 0.2 da 0.30000000000000004), así que
+ * después de dividir, un 0 puede quedar como 0.0000000000000001.
+ */
+function esCero(v) {
+  return Math.abs(v) < 1e-10;
+}
+
+/** Quita ese error diminuto: 2.9999999999999996 → 3,  1e-17 → 0 */
+function limpiar(v) {
+  return Math.round(v * 1e10) / 1e10;
+}
+
 /** Marca una función como pendiente. Bórrala de tu función cuando la programes. */
 function pendiente(nombre, workshop) {
   throw new Error(`${nombre}() todavía no está programada — ${workshop}.`);
