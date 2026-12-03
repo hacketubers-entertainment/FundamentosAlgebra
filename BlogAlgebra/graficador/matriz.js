@@ -268,15 +268,48 @@ function reducirGaussJordan(M) {
  * Si un pivote es 0, intercambia renglones.
  */
 function gaussJordan(aumentada) {
-  const [m, cols] = orden(aumentada);
-  if (cols !== m + 1) {
-    throw new Error('La matriz aumentada debe tener orden m × (m + 1).');
-  }
+  // TODO Workshop 3
+  //pendiente('gaussJordan', 'Workshop 3');
+  // trabajamos sobre una copia para no modificar la original
   const M = copiar(aumentada);
-  if (!reducirGaussJordan(M)) {
-    throw new Error('El sistema no tiene solución única (pivote cero).');
+  const [filas, columnas] = orden(M);
+
+  for (let p = 0; p < filas; p++) {
+    // 1) si el pivote es 0, buscar abajo un renglón para intercambiar
+    if (esCero(M[p][p])) {
+      let r = p + 1;
+      while (r < filas && esCero(M[r][p])) {
+        r++;
+      }
+      if (r == filas) {
+        throw new Error('El sistema no tiene solución única: no hay pivote en la columna ' + (p + 1) + '.');
+      }
+      const temporal = M[p];
+      M[p] = M[r];
+      M[r] = temporal;
+    }
+    // 2) pivote → 1: dividir todo el renglón entre el pivote
+    const pivote = M[p][p];
+    for (let c = 0; c < columnas; c++) {
+      M[p][c] = M[p][c] / pivote;
+    }
+    // 3) ceros arriba y abajo del pivote: Rf → Rf − factor · Rp
+    for (let f = 0; f < filas; f++) {
+      if (f != p) {
+        const factor = M[f][p];
+        for (let c = 0; c < columnas; c++) {
+          M[f][c] = M[f][c] - factor * M[p][c];
+        }
+      }
+    }
   }
-  return M.map(renglon => renglon[cols - 1]);
+  // la solución es la última columna
+  const solucion = [];
+  for (let f = 0; f < filas; f++) {
+    solucion.push(limpiar(M[f][columnas - 1]));
+  }
+  // Regresamos el resultado
+  return solucion;
 }
 
 
