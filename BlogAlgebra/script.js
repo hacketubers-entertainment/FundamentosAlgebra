@@ -19,32 +19,36 @@ function unidad2() {
   main.style.display = "block";
   titulo.style.fontSize = "50px";
   main.innerHTML = contenidoUnidad2;
-  console.log(contenidoUnidad2)
-  const contEntradas = document.getElementById("contEntradas")
-  // Cargar dinámicamente las entradas definidas en posts.js
-  if (typeof unidad2entradas !== "undefined" && unidad2entradas.length > 0) {
-    unidad2entradas.forEach((post) => {
-      const article = document.createElement("article");
-      article.innerHTML = `
-        <a href="entradas.html?id=${post.id}">
-          <div class="Entrada">
-            <h2 style="view-transition-name: titulo">${post.titulo}</h2>
-            <span class="fecha-post">${post.fecha}</span>
-            <p class="resumen-post">${post.resumen}</p>
-          </div>
-        </a>
-      `;
-      contEntradas.appendChild(article);
-    });
-  } else {
-    contEntradas.innerHTML = "<li>No hay entradas publicadas aún.</li>";
-  }
+  renderizarEntradas(unidad2entradas);
 }
 function unidad3() {
   contButtons.remove();
   main.style.display = "block";
   titulo.style.fontSize = "50px";
   main.innerHTML = contenidoUnidad3;
+  renderizarEntradas(unidad3entradas);
+}
+function renderizarEntradas(entradas) {
+  const contEntradas = document.getElementById("contEntradas");
+  if (!entradas.length) {
+    contEntradas.innerHTML = "<li>No hay entradas publicadas aún.</li>";
+    return;
+  }
+
+  entradas.forEach((entrada) => {
+    const article = document.createElement("article");
+    const href = entrada.href || `entradas.html?id=${entrada.id}`;
+    article.innerHTML = `
+      <a href="${href}">
+        <div class="Entrada">
+          <h2 style="view-transition-name: titulo">${entrada.titulo}</h2>
+          ${entrada.fecha ? `<span class="fecha-post">${entrada.fecha}</span>` : ""}
+          <p class="resumen-post">${entrada.resumen}</p>
+        </div>
+      </a>
+    `;
+    contEntradas.appendChild(article);
+  });
 }
 function Reload() {
   location.reload();

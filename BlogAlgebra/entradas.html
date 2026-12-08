@@ -42,7 +42,9 @@
     <script>
       const params = new URLSearchParams(window.location.search);
       const postId = params.get("id");
-      const postInfo = unidad2entradas.find((p) => p.id === postId);
+      const postInfo = [...unidad2entradas, ...unidad3entradas].find(
+        (p) => p.id === postId,
+      );
       const contenedor = document.getElementById("contenido-entrada");
 
       if (postInfo) {
@@ -51,8 +53,12 @@
         document.getElementById("titulo-entrada").textContent = postInfo.titulo;
         document.getElementById("titulo-entrada").style.viewTransitionName =
           "titulo";
-        document.getElementById("fecha-entrada").textContent =
-          "Publicado el: " + postInfo.fecha;
+        const fechaEntrada = document.getElementById("fecha-entrada");
+        if (postInfo.fecha) {
+          fechaEntrada.textContent = "Publicado el: " + postInfo.fecha;
+        } else {
+          fechaEntrada.remove();
+        }
 
         const script = document.createElement("script");
         script.src = postInfo.archivo;
